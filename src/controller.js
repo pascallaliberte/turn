@@ -132,8 +132,16 @@ function removeActionClasses () {
   classList.remove.apply(classList, ACTIONS.map(a => `turn-${a}`))
 }
 
+function hasNativeViewTransitionMeta () {
+  return !!document.querySelector('meta[name="view-transition"][content="same-origin"]')
+}
+
 function create (Klass, action, direction) {
   if (!Klass.supported || document.body.dataset.turn === 'false') {
+    Klass = NullTurn
+  }
+  // Auto-disable Turn's viewTransitions when native view-transition meta tag is present
+  if (hasNativeViewTransitionMeta() && Klass === ViewTransitionTurn) {
     Klass = NullTurn
   }
   const options = JSON.parse(document.body.dataset.turnOptions || '{}')
